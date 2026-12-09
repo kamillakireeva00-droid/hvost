@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Хвост — выгул и дрессировка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0F3D2E;
+      --primary-light: #1A5C45;
+      --accent: #2E8B6A;
+      --bg: #F7F4EF;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 61, 46, 0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1a1a1a;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 0 12px #111, 0 0 0 14px #333, 0 25px 50px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+    }
+    .status-bar {
+      height: 44px;
+      padding: 12px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      background: transparent;
+      z-index: 100;
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      color: var(--text);
+    }
+    .status-bar.dark { color: white; }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+    .screens { flex: 1; position: relative; overflow: hidden; }
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg);
+      overflow-y: auto;
+      padding-bottom: 80px;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: flex; }
+    .bottom-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 72px;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding-bottom: 12px;
+      z-index: 50;
+    }
+    .bottom-nav.hidden { display: none; }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.2s;
+      padding: 8px 12px;
+    }
+    .nav-item.active { color: var(--primary); font-weight: 600; }
+    .nav-item svg { width: 24px; height: 24px; }
+    .header {
+      padding: 56px 20px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; color: var(--primary); }
+    .back {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      border: none;
+    }
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: var(--primary-light); }
+    .btn-outline {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .search-bar {
+      margin: 0 20px 16px;
+      background: white;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .search-bar input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      font-family: inherit;
+      background: transparent;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      padding: 0 20px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: white;
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .filter-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .section-title {
+      padding: 0 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title h3 { font-size: 16px; font-weight: 600; }
+    .section-title span, .section-title a {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .walkers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 20px 20px;
+    }
+    .walker-card {
+      background: white;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .walker-card:active { transform: scale(0.97); }
+    .walker-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+    }
+    .walker-info { padding: 10px 12px 12px; }
+    .walker-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .walker-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .rating { color: #F59E0B; font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.verified { background: #D1FAE5; color: #065F46; }
+    .badge.service { background: #E0F2FE; color: #0369A1; }
+    .badge.walk { background: #D1FAE5; color: #065F46; }
+    .badge.train { background: #FEF3C7; color: #92400E; }
+    .list-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: var(--radius);
+      margin: 0 20px 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      align-items: center;
+      transition: transform 0.15s;
+    }
+    .list-item:active { transform: scale(0.98); }
+    .list-item img {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .list-item-info { flex: 1; min-width: 0; }
+    .list-item-info h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .list-item-info p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .list-item-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .add-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .promo {
+      margin: 0 20px 20px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: var(--radius);
+      padding: 20px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .promo h3 { font-size: 16px; margin-bottom: 6px; }
+    .promo p { font-size: 13px; opacity: 0.9; }
+    .categories {
+      display: flex;
+      gap: 12px;
+      padding: 0 20px 20px;
+    }
+    .category {
+      flex: 1;
+      background: white;
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .category .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #E8F5F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      font-size: 22px;
+    }
+    .category span { font-size: 13px; font-weight: 600; }
+    .home-header {
+      padding: 56px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .home-greeting { font-size: 13px; color: var(--text-secondary); }
+    .home-name { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .avatar-small {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .detail-hero {
+      height: 260px;
+      position: relative;
+      background: #ddd;
+    }
+    .detail-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .detail-content { padding: 20px; }
+    .detail-content h2 { font-size: 22px; margin-bottom: 6px; }
+    .detail-stats {
+      display: flex;
+      gap: 16px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .detail-stat {
+      background: white;
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      min-width: 80px;
+    }
+    .detail-stat .val { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .detail-stat .lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .services-list { margin: 16px 0; }
+    .service-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .service-row:last-child { border-bottom: none; }
+    .cart-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      background: white;
+      border-radius: var(--radius);
+      margin: 0 20px 12px;
+      box-shadow: var(--shadow);
+      align-items: center;
+    }
+    .cart-item img {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-info h4 { font-size: 14px; font-weight: 600; }
+    .cart-item-info p { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .cart-summary {
+      margin: 20px;
+      background: white;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .summary-row.total {
+      font-weight: 700;
+      font-size: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+    .track-map {
+      height: 280px;
+      background: #e8f0ec;
+      position: relative;
+      overflow: hidden;
+    }
+    .track-map img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.7;
+    }
+    .track-info {
+      margin: -40px 20px 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .partner {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: white;
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .partner img {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      object-fit: cover;
+    }
+    .timeline { padding: 0 4px; }
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      padding-bottom: 20px;
+      position: relative;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 24px;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline-item:last-child::before { display: none; }
+    .timeline-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+    }
+    .timeline-dot.pending { background: var(--border); color: var(--text-secondary); }
+    .profile-header {
+      text-align: center;
+      padding: 60px 20px 24px;
+    }
+    .profile-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 24px;
+      object-fit: cover;
+      margin-bottom: 12px;
+      border: 3px solid white;
+      box-shadow: var(--shadow);
+    }
+    .profile-name { font-size: 20px; font-weight: 700; }
+    .profile-email { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      background: white;
+      margin: 0 20px 8px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .menu-item .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #E8F5F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .welcome {
+      background: linear-gradient(160deg, #0F3D2E 0%, #1A5C45 50%, #2E8B6A 100%);
+      color: white;
+      padding: 0;
+      justify-content: flex-end;
+    }
+    .welcome-content {
+      padding: 40px 28px 48px;
+    }
+    .welcome-content h1 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .welcome-content p {
+      font-size: 16px;
+      opacity: 0.9;
+      line-height: 1.5;
+      margin-bottom: 32px;
+    }
+    .welcome-img {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .welcome-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+    .toast {
+      position: absolute;
+      bottom: 90px;
+      left: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-secondary);
+    }
+    .empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+    .count-label {
+      padding: 0 20px 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .distance-tag {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status-bar" id="statusBar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0.5" width="3" height="11.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity="0.3"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.4c2.5 0 4.7 1 6.4 2.6l-1.4 1.4C11.7 5.1 10 4.2 8 4.2S4.3 5.1 3 6.4L1.6 5C3.3 3.4 5.5 2.4 8 2.4zM8 6c1.5 0 2.8.6 3.8 1.5L10.4 9C9.8 8.4 8.9 8 8 8s-1.8.4-2.4 1L4.2 7.5C5.2 6.6 6.5 6 8 6zm0 3.6c.6 0 1.1.2 1.5.6L8 11.7 6.5 10.2c.4-.4.9-.6 1.5-.6z"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor"><rect x="0" y="1" width="21" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="1.5" y="2.5" width="15" height="7" rx="1"/><path d="M23 4v4a2 2 0 000-4z"/></svg>
+      </div>
+    </div>
+
+    <div class="screens">
+      <!-- WELCOME -->
+      <div class="screen welcome active" id="welcome">
+        <div class="welcome-img">
+          <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=800&q=80" alt="Собака">
+        </div>
+        <div class="welcome-content">
+          <h1>Хвост</h1>
+          <p>Выгул и дрессировка питомцев у проверенных соседей</p>
+          <button class="btn" style="width:100%;background:white;color:var(--primary)" onclick="goTo('home')">Начать</button>
+          <p style="text-align:center;margin-top:16px;font-size:13px;opacity:0.7">Уже есть аккаунт? <span style="text-decoration:underline;cursor:pointer" onclick="goTo('home')">Войти</span></p>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <div class="screen" id="home">
+        <div class="home-header">
+          <div>
+            <div class="home-greeting">Добрый день 👋</div>
+            <div class="home-name">Мария</div>
+          </div>
+          <img class="avatar-small" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80" alt="" onclick="goTo('profile')">
+        </div>
+
+        <div class="search-bar" onclick="goTo('search')">
+          <svg width="18" height="18" fill="none" stroke="#6B7280" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M14 14l-3-3"/></svg>
+          <span style="color:#9CA3AF;font-size:14px">Найти выгульщика или дрессировщика</span>
+        </div>
+
+        <div class="promo">
+          <div>
+            <h3>Скидка 15% на первый заказ</h3>
+            <p>Для новых пользователей</p>
+          </div>
+          <button class="btn" style="padding:8px 16px;font-size:13px;background:white;color:var(--primary)" onclick="goTo('search')">Заказать</button>
+        </div>
+
+        <div class="categories">
+          <div class="category" onclick="setFilter('walk');goTo('search')">
+            <div class="icon">🦮</div>
+            <span>Выгул</span>
+          </div>
+          <div class="category" onclick="setFilter('train');goTo('search')">
+            <div class="icon">🎓</div>
+            <span>Дрессировка</span>
+          </div>
+          <div class="category" onclick="setFilter('near');goTo('search')">
+            <div class="icon">📍</div>
+            <span>Рядом</span>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h3>Рекомендуем</h3>
+          <a onclick="goTo('search')">Все</a>
+        </div>
+        <div class="walkers-grid" id="homeWalkers"></div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="screen" id="search">
+        <div class="header">
+          <button class="back" onclick="goTo('home')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4l-7 6 7 6"/></svg>
+          </button>
+          <h1>Поиск</h1>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="search-bar" style="cursor:default">
+          <svg width="18" height="18" fill="none" stroke="#6B7280" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M14 14l-3-3"/></svg>
+          <input type="text" id="searchInput" placeholder="Имя или услуга..." oninput="applyFilters()">
+        </div>
+
+        <div class="filters" id="filterChips">
+          <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">Все</button>
+          <button class="filter-chip" data-filter="walk" onclick="setFilter('walk')">Выгул</button>
+          <button class="filter-chip" data-filter="train" onclick="setFilter('train')">Дрессировка</button>
+          <button class="filter-chip" data-filter="near" onclick="setFilter('near')">Рядом</button>
+          <button class="filter-chip" data-filter="top" onclick="setFilter('top')">Топ рейтинг</button>
+        </div>
+
+        <div class="count-label" id="resultCount">Найдено: 0</div>
+        <div id="searchList"></div>
+      </div>
+
+      <!-- DETAIL -->
+      <div class="screen" id="detail">
+        <div class="detail-hero">
+          <img id="detailPhoto" src="" alt="">
+          <button class="back" style="position:absolute;top:56px;left:16px;background:white" onclick="goTo('search')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4l-7 6 7 6"/></svg>
+          </button>
+        </div>
+        <div class="detail-content">
+          <h2 id="detailName"></h2>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <span class="rating" id="detailRating"></span>
+            <span class="badge verified">✓ Проверен</span>
+            <span class="distance-tag" id="detailDist"></span>
+          </div>
+          <p style="font-size:14px;color:var(--text-secondary);line-height:1.5" id="detailBio"></p>
+
+          <div class="detail-stats">
+            <div class="detail-stat"><div class="val" id="detailOrders">48</div><div class="lbl">заказов</div></div>
+            <div class="detail-stat"><div class="val" id="detailExp">3 г.</div><div class="lbl">опыт</div></div>
+            <div class="detail-stat"><div class="val" id="detailRate">4.9</div><div class="lbl">рейтинг</div></div>
+          </div>
+
+          <h3 style="font-size:16px;margin:8px 0">Услуги</h3>
+          <div class="services-list" id="detailServices"></div>
+
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="btn btn-outline" style="flex:1" onclick="showToast('Сообщение отправлено')">Написать</button>
+            <button class="btn" style="flex:1" onclick="addToCart();goTo('cart')">Заказать</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CART -->
+      <div class="screen" id="cart">
+        <div class="header">
+          <button class="back" onclick="goTo('home')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4l-7 6 7 6"/></svg>
+          </button>
+          <h1>Корзина</h1>
+          <div style="width:40px"></div>
+        </div>
+        <div id="cartItems"></div>
+        <div class="cart-summary" id="cartSummary">
+          <div class="summary-row"><span>Услуги</span><span id="sumServices">0 ₽</span></div>
+          <div class="summary-row"><span>Комиссия сервиса</span><span id="sumFee">0 ₽</span></div>
+          <div class="summary-row total"><span>Итого</span><span id="sumTotal">0 ₽</span></div>
+        </div>
+        <div style="padding:0 20px">
+          <button class="btn" style="width:100%" onclick="goTo('track');showToast('Заказ оформлен!')">Оформить заказ</button>
+        </div>
+      </div>
+
+      <!-- TRACK -->
+      <div class="screen" id="track">
+        <div class="header">
+          <button class="back" onclick="goTo('home')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4l-7 6 7 6"/></svg>
+          </button>
+          <h1>Трекинг</h1>
+          <div style="width:40px"></div>
+        </div>
+        <div class="track-map">
+          <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?w=800&q=80" alt="Карта">
+        </div>
+        <div class="track-info">
+          <div class="partner">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80" alt="" id="trackPhoto">
+            <div>
+              <h4 id="trackName">Анна Ковалёва</h4>
+              <p style="font-size:13px;color:var(--text-secondary)">Выгул • 30 мин</p>
+            </div>
+            <span class="badge verified" style="margin-left:auto">В пути</span>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot">✓</div>
+              <div><strong>Заказ принят</strong><br><span style="font-size:12px;color:var(--text-secondary)">14:02</span></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot">✓</div>
+              <div><strong>Исполнитель выехал</strong><br><span style="font-size:12px;color:var(--text-secondary)">14:10</span></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot pending">3</div>
+              <div><strong>Начало выгула</strong><br><span style="font-size:12px;color:var(--text-secondary)">Ожидается</span></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot pending">4</div>
+              <div><strong>Завершение и отчёт</strong><br><span style="font-size:12px;color:var(--text-secondary)">Ожидается</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="screen" id="profile">
+        <div class="profile-header">
+          <img class="profile-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80" alt="">
+          <div class="profile-name">Мария Соколова</div>
+          <div class="profile-email">maria.sokolova@example.com</div>
+        </div>
+        <div class="menu-item" onclick="goTo('cart')">
+          <div class="icon-box">🛒</div>
+          <span>Мои заказы</span>
+        </div>
+        <div class="menu-item" onclick="showToast('Раздел в разработке')">
+          <div class="icon-box">🐕</div>
+          <span>Мои питомцы</span>
+        </div>
+        <div class="menu-item" onclick="showToast('Раздел в разработке')">
+          <div class="icon-box">⭐</div>
+          <span>Избранные исполнители</span>
+        </div>
+        <div class="menu-item" onclick="showToast('Раздел в разработке')">
+          <div class="icon-box">⚙️</div>
+          <span>Настройки</span>
+        </div>
+        <div class="menu-item" onclick="showToast('Раздел в разработке')">
+          <div class="icon-box">💬</div>
+          <span>Поддержка</span>
+        </div>
+        <div style="padding:20px">
+          <button class="btn btn-outline" style="width:100%" onclick="goTo('welcome')">Выйти</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav" id="bottomNav">
+      <div class="nav-item active" data-screen="home" onclick="goTo('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span>Главная</span>
+      </div>
+      <div class="nav-item" data-screen="search" onclick="goTo('search')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <span>Поиск</span>
+      </div>
+      <div class="nav-item" data-screen="cart" onclick="goTo('cart')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M6 6L5 3H2"/></svg>
+        <span>Корзина</span>
+      </div>
+      <div class="nav-item" data-screen="profile" onclick="goTo('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span>Профиль</span>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const walkers = [
+      { id: 1, name: 'Анна Ковалёва', short: 'Анна К.', photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80', rating: 4.9, reviews: 48, dist: 0.8, services: ['walk', 'train'], priceWalk: 350, priceTrain: 800, exp: '3 г.', bio: 'Опытный выгульщик и кинолог. Работаю с собаками любых пород. Люблю активные прогулки в парке.' },
+      { id: 2, name: 'Максим Орлов', short: 'Максим О.', photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80', rating: 4.8, reviews: 36, dist: 1.2, services: ['walk'], priceWalk: 400, priceTrain: 0, exp: '2 г.', bio: 'Выгуливаю собак в районе центра. Ответственный, всегда присылаю фотоотчёты.' },
+      { id: 3, name: 'Ольга Смирнова', short: 'Ольга С.', photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80', rating: 5.0, reviews: 62, dist: 2.1, services: ['train'], priceWalk: 0, priceTrain: 900, exp: '5 лет', bio: 'Сертифицированный кинолог. Специализация: щенки, послушание, коррекция поведения.' },
+      { id: 4, name: 'Игорь Волков', short: 'Игорь В.', photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80', rating: 4.7, reviews: 29, dist: 0.5, services: ['walk'], priceWalk: 320, priceTrain: 0, exp: '1.5 г.', bio: 'Сосед по району. Выгуливаю утром и вечером. Собаки меня любят!' },
+      { id: 5, name: 'Елена Морозова', short: 'Елена М.', photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&q=80', rating: 4.9, reviews: 41, dist: 1.5, services: ['walk', 'train'], priceWalk: 380, priceTrain: 850, exp: '4 г.', bio: 'Выгул и базовая дрессировка. Работаю с мелкими и средними породами.' },
+      { id: 6, name: 'Дмитрий Соколов', short: 'Дмитрий С.', photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80', rating: 4.6, reviews: 22, dist: 3.0, services: ['walk'], priceWalk: 300, priceTrain: 0, exp: '1 г.', bio: 'Студент, подрабатываю выгулом. Гибкий график, всегда на связи.' },
+      { id: 7, name: 'Алина Рахимова', short: 'Алина Р.', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80', rating: 4.8, reviews: 55, dist: 1.8, services: ['train'], priceWalk: 0, priceTrain: 950, exp: '6 лет', bio: 'Профессиональный дрессировщик. Подготовка к выставкам, ОКД, коррекция.' },
+      { id: 8, name: 'Сергей Новиков', short: 'Сергей Н.', photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80', rating: 4.5, reviews: 18, dist: 0.9, services: ['walk', 'train'], priceWalk: 360, priceTrain: 700, exp: '2 г.', bio: 'Выгул и занятия по послушанию. Спокойный подход к каждой собаке.' }
+    ];
+
+    let currentFilter = 'all';
+    let selectedWalker = null;
+    let cart = [];
+
+    function goTo(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const screen = document.getElementById(screenId);
+      if (screen) screen.classList.add('active');
+
+      const nav = document.getElementById('bottomNav');
+      const status = document.getElementById('statusBar');
+      if (screenId === 'welcome') {
+        nav.classList.add('hidden');
+        status.classList.add('dark');
+      } else {
+        nav.classList.remove('hidden');
+        status.classList.remove('dark');
+      }
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.screen === screenId);
+      });
+
+      if (screenId === 'search') applyFilters();
+      if (screenId === 'cart') renderCart();
+      if (screenId === 'home') renderHomeWalkers();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.filter === f);
+      });
+      applyFilters();
+    }
+
+    function getFiltered() {
+      let list = [...walkers];
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+
+      if (q) {
+        list = list.filter(w =>
+          w.name.toLowerCase().includes(q) ||
+          w.short.toLowerCase().includes(q) ||
+          (w.services.includes('walk') && 'выгул'.includes(q)) ||
+          (w.services.includes('train') && ('дрессировка'.includes(q) || 'дрессир'.includes(q)))
+        );
+      }
+
+      if (currentFilter === 'walk') list = list.filter(w => w.services.includes('walk'));
+      if (currentFilter === 'train') list = list.filter(w => w.services.includes('train'));
+      if (currentFilter === 'near') list = list.filter(w => w.dist <= 1.5).sort((a, b) => a.dist - b.dist);
+      if (currentFilter === 'top') list = list.sort((a, b) => b.rating - a.rating);
+
+      return list;
+    }
+
+    function serviceBadges(services) {
+      let html = '';
+      if (services.includes('walk')) html += '<span class="badge walk">Выгул</span>';
+      if (services.includes('train')) html += '<span class="badge train">Дрессировка</span>';
+      return html;
+    }
+
+    function applyFilters() {
+      const list = getFiltered();
+      const container = document.getElementById('searchList');
+      const countEl = document.getElementById('resultCount');
+      countEl.textContent = 'Найдено: ' + list.length;
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="emoji">🔍</div><div>Ничего не найдено<br>Попробуйте другой фильтр</div></div>';
+        return;
+      }
+
+      container.innerHTML = list.map(w => `
+        <div class="list-item" onclick="openDetail(${w.id})">
+          <img src="${w.photo}" alt="${w.name}">
+          <div class="list-item-info">
+            <h4>${w.name} <span class="badge verified">✓</span></h4>
+            <p>⭐ ${w.rating} · ${w.reviews} отзывов · ${w.dist} км</p>
+            <div class="list-item-meta">${serviceBadges(w.services)}</div>
+          </div>
+          <button class="add-btn" onclick="event.stopPropagation();quickAdd(${w.id})">+</button>
+        </div>
+      `).join('');
+    }
+
+    function renderHomeWalkers() {
+      const top = [...walkers].sort((a, b) => b.rating - a.rating).slice(0, 4);
+      document.getElementById('homeWalkers').innerHTML = top.map(w => `
+        <div class="walker-card" onclick="openDetail(${w.id})">
+          <img src="${w.photo}" alt="${w.name}">
+          <div class="walker-info">
+            <h4>${w.short}</h4>
+            <div class="walker-meta">
+              <span class="rating">⭐ ${w.rating}</span>
+              <span>${w.dist} км</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openDetail(id) {
+      const w = walkers.find(x => x.id === id);
+      if (!w) return;
+      selectedWalker = w;
+      document.getElementById('detailPhoto').src = w.photo;
+      document.getElementById('detailName').textContent = w.name;
+      document.getElementById('detailRating').textContent = '⭐ ' + w.rating + ' (' + w.reviews + ')';
+      document.getElementById('detailDist').textContent = '📍 ' + w.dist + ' км';
+      document.getElementById('detailBio').textContent = w.bio;
+      document.getElementById('detailOrders').textContent = w.reviews;
+      document.getElementById('detailExp').textContent = w.exp;
+      document.getElementById('detailRate').textContent = w.rating;
+
+      let servicesHtml = '';
+      if (w.services.includes('walk')) {
+        servicesHtml += `<div class="service-row"><div><strong>Выгул 30 мин</strong><br><span style="font-size:12px;color:var(--text-secondary)">Прогулка с отчётом</span></div><strong>${w.priceWalk} ₽</strong></div>`;
+        servicesHtml += `<div class="service-row"><div><strong>Выгул 60 мин</strong><br><span style="font-size:12px;color:var(--text-secondary)">Расширенная прогулка</span></div><strong>${Math.round(w.priceWalk * 1.6)} ₽</strong></div>`;
+      }
+      if (w.services.includes('train')) {
+        servicesHtml += `<div class="service-row"><div><strong>Дрессировка</strong><br><span style="font-size:12px;color:var(--text-secondary)">Индивидуальное занятие</span></div><strong>${w.priceTrain} ₽</strong></div>`;
+      }
+      document.getElementById('detailServices').innerHTML = servicesHtml;
+
+      document.getElementById('trackPhoto').src = w.photo;
+      document.getElementById('trackName').textContent = w.name;
+
+      goTo('detail');
+    }
+
+    function quickAdd(id) {
+      const w = walkers.find(x => x.id === id);
+      if (!w) return;
+      selectedWalker = w;
+      addToCart();
+      showToast(w.short + ' добавлен в корзину');
+    }
+
+    function addToCart() {
+      if (!selectedWalker) selectedWalker = walkers[0];
+      const w = selectedWalker;
+      const service = w.services.includes('walk') ? 'walk' : 'train';
+      const price = service === 'walk' ? w.priceWalk : w.priceTrain;
+      const label = service === 'walk' ? 'Выгул 30 мин' : 'Дрессировка';
+      cart.push({ walker: w, service, price, label });
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="emoji">🛒</div><div>Корзина пуста<br>Выберите исполнителя</div></div>';
+        document.getElementById('sumServices').textContent = '0 ₽';
+        document.getElementById('sumFee').textContent = '0 ₽';
+        document.getElementById('sumTotal').textContent = '0 ₽';
+        return;
+      }
+      container.innerHTML = cart.map((item, i) => `
+        <div class="cart-item">
+          <img src="${item.walker.photo}" alt="">
+          <div class="cart-item-info">
+            <h4>${item.label} · ${item.walker.short}</h4>
+            <p>${item.price} ₽</p>
+          </div>
+          <button class="add-btn" style="background:#FEE2E2;color:#991B1B;font-size:16px" onclick="removeFromCart(${i})">×</button>
+        </div>
+      `).join('');
+
+      const services = cart.reduce((s, i) => s + i.price, 0);
+      const fee = Math.round(services * 0.13);
+      document.getElementById('sumServices').textContent = services + ' ₽';
+      document.getElementById('sumFee').textContent = fee + ' ₽';
+      document.getElementById('sumTotal').textContent = (services + fee) + ' ₽';
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    renderHomeWalkers();
+    goTo('welcome');
+  </script>
+</body>
+</html>
